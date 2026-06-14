@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>餐饮接单助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b00;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b00;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        }
+
+        .preview-section {
+            background: #fff8f0;
+            border: 1px solid #ffe0b2;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .preview-section.show {
+            display: block;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #ff6b00;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .preview-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .preview-label {
+            font-weight: 500;
+            color: #666;
+            display: inline-block;
+            width: 100px;
+        }
+
+        .preview-value {
+            color: #333;
+        }
+
+        .menu-items {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff6b00;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .order-customer {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .order-price {
+            font-weight: 600;
+            color: #ff6b00;
+            font-size: 16px;
+        }
+
+        .order-detail {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .order-menu {
+            background: white;
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 8px;
+        }
+
+        .order-menu-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #555;
+            padding: 4px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .sales-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .sales-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .sales-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .sales-quantity {
+            background: #ff6b00;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border-left: 4px solid #ff4757;
+            padding: 12px;
+            border-radius: 6px;
+            color: #ff4757;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 12px;
+            border-radius: 6px;
+            color: #22543d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 6px;
+        }
+
+        .tag-dinein {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .tag-takeout {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .tag-delivery {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>餐饮接单助手</h1>
+        <p>智能解析微信订单，轻松管理餐饮业务</p>
+    </div>
+
+    <div class="container">
+        <!-- 左侧：输入区 -->
+        <div class="left-column">
+            <div class="card">
+                <div class="card-title">
+                    订单输入
+                </div>
+
+                <div class="input-group">
+                    <label for="customerName">微信客户名</label>
+                    <input type="text" id="customerName" placeholder="输入客户名称">
+                </div>
+
+                <div class="input-group">
+                    <label for="orderMessage">微信消息</label>
+                    <textarea id="orderMessage" placeholder="粘贴微信订单消息，例如：&#10;我要2份鱼香肉丝盖饭，1份可乐，打包带走，半小时后取"></textarea>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="btn" id="parseBtn" onclick="parseOrder()">
+                        <span id="parseBtnText">开始解析</span>
+                    </button>
+                </div>
+
+                <div id="messageArea"></div>
+
+                <div id="previewSection" class="preview-section">
+                    <div class="preview-title">订单预览</div>
+                    <div id="previewContent"></div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button class="btn" onclick="confirmOrder()">确认添加订单</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：订单列表和统计 -->
+        <div class="right-column">
+            <div class="card">
+                <div class="card-title">
+                    今日统计
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalOrders">0</div>
+                        <div class="stat-label">总订单数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalRevenue">¥0</div>
+                        <div class="stat-label">总收入</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    菜品销量统计
+                </div>
+                <div id="salesList" class="sales-list">
+                    <div class="empty-state">暂无销量数据</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    订单列表
+                    <button class="btn btn-secondary btn-danger" onclick="clearAllOrders()" style="font-size: 12px; padding: 6px 12px;">
+                        清空订单
+                    </button>
+                </div>
+                <div id="orderList" class="order-list">
+                    <div class="empty-state">暂无订单</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 菜品价格表
+        const MENU_PRICES = {
+            "鱼香肉丝盖饭": 15,
+            "宫保鸡丁盖饭": 16,
+            "可乐": 3,
+            "雪碧": 3,
+            "蛋炒饭": 12,
+            "牛肉面": 18
+        };
+
+        // DeepSeek API 配置
+        const API_KEY = "sk-2499d64357df41d38d3b57de301830a3";
+        const API_URL = "https://api.deepseek.com/v1/chat/completions";
+
+        // 订单数据
+        let orders = [];
+        let currentParsedOrder = null;
+
+        // 解析订单
+        async function parseOrder() {
+            const customerName = document.getElementById('customerName').value.trim();
+            const orderMessage = document.getElementById('orderMessage').value.trim();
+            const parseBtn = document.getElementById('parseBtn');
+            const parseBtnText = document.getElementById('parseBtnText');
+            const messageArea = document.getElementById('messageArea');
+            const previewSection = document.getElementById('previewSection');
+
+            if (!orderMessage) {
+                showError('请输入微信订单消息');
+                return;
+            }
+
+            // 显示加载状态
+            parseBtn.disabled = true;
+            parseBtnText.innerHTML = '<span class="loading"></span>解析中...';
+            messageArea.innerHTML = '';
+            previewSection.classList.remove('show');
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {
+                                role: "system",
+                                content: `你是一个智能餐饮订单解析助手。请将用户输入的订单消息解析成结构化的JSON数据。
+
+JSON必须包含以下字段：
+1. customerName: 客户姓名（从消息中提取，如果没有就用"未知客户"）
+2. menuItems: 菜品列表，格式为 [{"name": "菜品名", "quantity": 数量}]，数量默认为1
+3. diningType: 就餐形式，只能是"到店"、"打包"、"外送"三种之一（在店里吃/堂食→到店，到店取/打包/带走/外带→打包，送/送货/外卖→外送，默认"打包"）
+4. pickupTime: 取餐时间（有明确时间就提取，如"三点取"、"半小时后"，没有就填"即刻制作"）
+5. pickupAddress: 收餐地址（提取地址，没有或说"到店"就填"到店"）
+6. deliveryAddress: 收货地址（只有就餐形式为"外送"时才显示此字段，从消息中提取地址，否则填""）
+7. paymentStatus: 付款情况（没有说明就填""，有说明就提取，如"已支付"）
+
+只返回JSON格式，不要包含其他任何文字。确保JSON格式正确。`
+                            },
+                            {
+                                role: "user",
+                                content: orderMessage
+                            }
+                        ],
+                        temperature: 0.1,
+                        max_tokens: 800
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null);
+                    throw new Error(errorData?.error?.message || `请求失败，状态码: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const content = data.choices?.[0]?.message?.content;
+
+                if (!content) {
+                    throw new Error('未获取到解析结果');
+                }
+
+                // 解析JSON
+                let parsedData;
+                try {
+                    parsedData = JSON.parse(content);
+                } catch {
+                    throw new Error('API返回格式错误，无法解析JSON');
+                }
+
+                // 验证字段
+                const requiredFields = ['customerName', 'menuItems', 'diningType', 'pickupTime', 'pickupAddress', 'deliveryAddress', 'paymentStatus'];
+                const missingFields = requiredFields.filter(field => !(field in parsedData));
+                if (missingFields.length > 0) {
+                    throw new Error(`缺少必要字段: ${missingFields.join(', ')}`);
+                }
+
+                // 如果用户手动输入了客户名，使用手动输入的
+                if (customerName) {
+                    parsedData.customerName = customerName;
+                }
+
+                // 根据消息内容进行二次判断，更符合日常口语化表达
+                const msg = orderMessage.toLowerCase();
+                let diningType = parsedData.diningType;
+                
+                // 到店吃：在店里吃、堂食、在这吃、坐这吃、店里吃
+                if (msg.includes('店里吃') || msg.includes('堂食') || msg.includes('在这吃') || msg.includes('坐这吃') || msg.includes('在店吃')) {
+                    diningType = '到店';
+                }
+                // 打包：到店取、打包、带走、外带、拿了走、带走吃、带走吧
+                else if (msg.includes('到店取') || msg.includes('打包') || msg.includes('带走') || msg.includes('外带') || msg.includes('拿了走')) {
+                    diningType = '打包';
+                }
+                // 外送：送、送货、外卖、配送、送到家、送货上门
+                else if (msg.includes('送') || msg.includes('外卖') || msg.includes('配送') || msg.includes('送到') || msg.includes('上门')) {
+                    // 需要排除"到店取"这种情况
+                    if (!msg.includes('到店取')) {
+                        diningType = '外送';
+                    }
+                }
+                // 默认打包（大多数人都是打包带走）
+                else {
+                    diningType = '打包';
+                }
+                
+                parsedData.diningType = diningType;
+
+                // 如果不是外送，清空收货地址
+                if (parsedData.diningType !== '外送') {
+                    parsedData.deliveryAddress = '';
+                }
+
+                // 计算订单总价
+                let totalPrice = 0;
+                parsedData.menuItems.forEach(item => {
+                    const price = MENU_PRICES[item.name] || 0;
+                    totalPrice += price * item.quantity;
+                });
+                parsedData.totalPrice = totalPrice;
+
+                currentParsedOrder = parsedData;
+
+                // 显示预览
+                showPreview(parsedData);
+                messageArea.innerHTML = '<div class="success-message">解析成功！请确认订单信息</div>';
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                parseBtn.disabled = false;
+                parseBtnText.innerHTML = '开始解析';
+            }
+        }
+
+        // 显示预览
+        function showPreview(order) {
+            const previewSection = document.getElementById('previewSection');
+            const previewContent = document.getElementById('previewContent');
+
+            let diningTypeTag = '';
+            if (order.diningType === '到店') {
+                diningTypeTag = '<span class="tag tag-dinein">到店</span>';
+            } else if (order.diningType === '打包') {
+                diningTypeTag = '<span class="tag tag-takeout">打包</span>';
+            } else {
+                diningTypeTag = '<span class="tag tag-delivery">外送</span>';
+            }
+
+            let menuItemsHtml = '<div class="menu-items">';
+            order.menuItems.forEach(item => {
+                const price = MENU_PRICES[item.name] || 0;
+                menuItemsHtml += `
+                    <div class="menu-item">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>¥${price * item.quantity}</span>
+                    </div>
+                `;
+            });
+            menuItemsHtml += '</div>';
+
+            let previewHtml = `
+                <div class="preview-item">
+                    <span class="preview-label">客户姓名：</span>
+                    <span class="preview-value">${order.customerName}</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-label">就餐形式：</span>
+                    <span class="preview-value">${diningTypeTag}</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-label">取餐时间：</span>
+                    <span class="preview-value">${order.pickupTime}</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-label">收餐地址：</span>
+                    <span class="preview-value">${order.pickupAddress}</span>
+                </div>
+                ${order.diningType === '外送' ? `
+                <div class="preview-item">
+                    <span class="preview-label">收货地址：</span>
+                    <span class="preview-value">${order.deliveryAddress}</span>
+                </div>
+                ` : ''}
+                <div class="preview-item">
+                    <span class="preview-label">付款情况：</span>
+                    <span class="preview-value">${order.paymentStatus || '未说明'}</span>
+                </div>
+                <div class="preview-item">
+                    <span class="preview-label">菜品明细：</span>
+                </div>
+                ${menuItemsHtml}
+                <div class="preview-item" style="margin-top: 10px; font-weight: 600; color: #ff6b00;">
+                    <span class="preview-label">订单总价：</span>
+                    <span class="preview-value">¥${order.totalPrice}</span>
+                </div>
+            `;
+
+            previewContent.innerHTML = previewHtml;
+            previewSection.classList.add('show');
+        }
+
+        // 确认添加订单
+        function confirmOrder() {
+            if (!currentParsedOrder) {
+                showError('请先解析订单');
+                return;
+            }
+
+            const order = {
+                ...currentParsedOrder,
+                id: Date.now(),
+                createdAt: new Date().toLocaleString()
+            };
+
+            orders.push(order);
+
+            // 清空输入
+            document.getElementById('customerName').value = '';
+            document.getElementById('orderMessage').value = '';
+            document.getElementById('previewSection').classList.remove('show');
+            document.getElementById('messageArea').innerHTML = '';
+
+            // 更新显示
+            updateOrderList();
+            updateStats();
+            updateSalesStats();
+
+            currentParsedOrder = null;
+        }
+
+        // 更新订单列表
+        function updateOrderList() {
+            const orderList = document.getElementById('orderList');
+
+            if (orders.length === 0) {
+                orderList.innerHTML = '<div class="empty-state">暂无订单</div>';
+                return;
+            }
+
+            let html = '';
+            orders.slice().reverse().forEach(order => {
+                let diningTypeTag = '';
+                if (order.diningType === '到店') {
+                    diningTypeTag = '<span class="tag tag-dinein">到店</span>';
+                } else if (order.diningType === '打包') {
+                    diningTypeTag = '<span class="tag tag-takeout">打包</span>';
+                } else {
+                    diningTypeTag = '<span class="tag tag-delivery">外送</span>';
+                }
+
+                let menuItemsHtml = '<div class="order-menu">';
+                order.menuItems.forEach(item => {
+                    menuItemsHtml += `
+                        <div class="order-menu-item">
+                            <span>${item.name} x ${item.quantity}</span>
+                            <span>¥${(MENU_PRICES[item.name] || 0) * item.quantity}</span>
+                        </div>
+                    `;
+                });
+                menuItemsHtml += '</div>';
+
+                html += `
+                    <div class="order-item">
+                        <div class="order-header">
+                            <span class="order-customer">${order.customerName}</span>
+                            <span class="order-price">¥${order.totalPrice}</span>
+                        </div>
+                        <div class="order-detail">
+                            ${diningTypeTag} | 取餐时间：${order.pickupTime}
+                        </div>
+                        ${order.diningType === '外送' ? `
+                        <div class="order-detail">
+                            收货地址：${order.deliveryAddress}
+                        </div>
+                        ` : ''}
+                        ${order.paymentStatus ? `
+                        <div class="order-detail">
+                            付款情况：${order.paymentStatus}
+                        </div>
+                        ` : ''}
+                        ${menuItemsHtml}
+                    </div>
+                `;
+            });
+
+            orderList.innerHTML = html;
+        }
+
+        // 更新统计
+        function updateStats() {
+            const totalOrders = orders.length;
+            const totalRevenue = orders.reduce((sum, order) => sum + order.totalPrice, 0);
+
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalRevenue').textContent = `¥${totalRevenue}`;
+        }
+
+        // 更新销量统计
+        function updateSalesStats() {
+            const salesList = document.getElementById('salesList');
+
+            if (orders.length === 0) {
+                salesList.innerHTML = '<div class="empty-state">暂无销量数据</div>';
+                return;
+            }
+
+            // 统计销量
+            const sales = {};
+            orders.forEach(order => {
+                order.menuItems.forEach(item => {
+                    if (!sales[item.name]) {
+                        sales[item.name] = 0;
+                    }
+                    sales[item.name] += item.quantity;
+                });
+            });
+
+            // 排序
+            const sortedSales = Object.entries(sales)
+                .sort((a, b) => b[1] - a[1]);
+
+            let html = '';
+            sortedSales.forEach(([name, quantity]) => {
+                html += `
+                    <div class="sales-item">
+                        <span class="sales-name">${name}</span>
+                        <span class="sales-quantity">${quantity}</span>
+                    </div>
+                `;
+            });
+
+            salesList.innerHTML = html;
+        }
+
+        // 清空所有订单
+        function clearAllOrders() {
+            if (orders.length === 0) {
+                showError('没有订单需要清空');
+                return;
+            }
+
+            if (confirm('确定要清空所有订单吗？此操作不可恢复。')) {
+                orders = [];
+                currentParsedOrder = null;
+                updateOrderList();
+                updateStats();
+                updateSalesStats();
+                document.getElementById('previewSection').classList.remove('show');
+                document.getElementById('messageArea').innerHTML = '';
+            }
+        }
+
+        // 显示错误
+        function showError(message) {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="error-message">❌ ${message}</div>`;
+        }
+    </script>
+</body>
+</html>
